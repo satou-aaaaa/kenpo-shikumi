@@ -55,6 +55,11 @@ const TB = {
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢（やさしい3・ほか4）・答えは1つ・答えと分け方と条が条文の表どおり・出典がある`, Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 12).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で300通り以上・どの種類も12通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 300 && few.length === 0, `${total}通り ${few.join(",")}`);
+  { // 上級は前の日の上級と同じ種類を避ける（目安 15% 以下）。2026-12-24 より前の日は前のやり方のまま
+    const D0 = Date.parse("2026-12-24T00:00:00Z"); let same = 0, tot = 0, prev = null;
+    for (let i = 0; i < 56; i++) { const d = new Date(D0 + i * 864e5).toISOString().slice(0, 10), ks = G.hardTags(d).map((t) => t.split("|")[0]); if (new Set(ks).size !== 3) same += 99; if (prev) for (const k of ks) { tot++; if (prev.includes(k)) same++; } prev = ks; }
+    check(`上級：前の日の上級と同じ種類の割合が15%以下（種類が8以下のゲームは35%以下。${same}/${tot}）`, same / tot <= (G.kindsOf(2).length <= 8 ? 0.35 : 0.15), `${same}/${tot}`);
+  }
   check("問題：種類は27（やさしい6・ふつう10・むずかしい11）", G.KINDS.length === 27 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "6,10,11");
   check("答え（だれの仕事か）は5つ（国会・内閣・裁判所・天皇・国民）とも出る", G.ORGS.every((o) => G.KINDS.some((k) => TB[k.id] && TB[k.id][0] === o)));
   const longWhy = [], longLook = [], longOpt = [];
